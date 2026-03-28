@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor de Tarjetas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Montserrat:wght@300;400;600&family=Great+Vibes&family=Raleway:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="css/editor-tarjetas.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">Tarjetas<span>Studio</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="addTextField()">+ Agregar texto</button>
+    <button class="btn btn-primary" onclick="showDownloadModal()">⬇ Descargar PDF</button>
+    <div class="header-sep"></div>
+    <a href="login.html" class="btn-admin" title="Acceso al panel de administración">
+      <span class="admin-dot"></span> Gestión
+    </a>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- SIDEBAR IZQUIERDO -->
+  <div class="sidebar-left">
+    <div class="sidebar-title">Categorías</div>
+    <div class="category-tabs">
+      <button class="cat-tab active" onclick="filterCategory(this,'cumple')">🎂 Cumpleaños</button>
+      <button class="cat-tab" onclick="filterCategory(this,'boda')">💍 Bodas</button>
+      <button class="cat-tab" onclick="filterCategory(this,'quince')">✨ Quinceañera</button>
+    </div>
+    <div class="sidebar-title">Diseños</div>
+    <div class="poster-grid" id="poster-grid"></div>
+  </div>
+
+  <!-- CANVAS CENTRAL -->
+  <div class="canvas-area">
+    <div class="canvas-container">
+      <canvas id="main-canvas"></canvas>
+    </div>
+    <div class="canvas-hint">Haz clic en cualquier texto para editarlo</div>
+  </div>
+
+  <!-- SIDEBAR DERECHO -->
+  <div class="sidebar-right">
+
+    <div class="prop-section">
+      <div class="prop-section-title">Campos de texto</div>
+      <div class="fields-list" id="fields-list">
+        <div class="no-selection">Carga un diseño para ver los campos editables</div>
+      </div>
+    </div>
+
+    <div class="prop-section" id="text-props" style="display:none">
+
+      <!-- TEXTO -->
+      <div class="prop-section-title">Editar texto</div>
+
+      <div class="prop-row">
+        <div class="prop-label">Contenido</div>
+        <input type="text" id="prop-text" placeholder="Escribe aquí..." oninput="updateText()">
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Fuente</div>
+        <select id="prop-font" onchange="updateFont()">
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="Dancing Script">Dancing Script</option>
+          <option value="Pacifico">Pacifico</option>
+          <option value="Great Vibes">Great Vibes</option>
+          <option value="Raleway">Raleway</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Arial">Arial</option>
+        </select>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Tamaño</div>
+        <div class="range-wrap">
+          <input type="range" id="prop-size" min="8" max="140" value="36" oninput="updateSize(this.value)">
+          <span class="range-val" id="size-val">36</span>
+        </div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Color del texto</div>
+        <div class="color-row">
+          <input type="color" id="prop-color" value="#ffffff" oninput="updateColor()">
+          <input type="text" id="prop-color-hex" value="#ffffff" oninput="updateColorHex()" style="flex:1">
+        </div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Estilo</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" id="btn-bold"   onclick="toggleBold()"   style="flex:1;font-weight:700">B</button>
+          <button class="btn btn-ghost" id="btn-italic" onclick="toggleItalic()" style="flex:1;font-style:italic">I</button>
+        </div>
+      </div>
+
+      <!-- SEPARADOR -->
+      <div class="prop-divider"></div>
+
+      <!-- BORDE -->
+      <div class="prop-section-title">Borde del texto</div>
+
+      <div class="prop-row">
+        <div class="prop-label">Color del borde</div>
+        <div class="color-row">
+          <input type="color" id="prop-stroke-color" value="#000000" oninput="updateStroke()">
+          <input type="text"  id="prop-stroke-hex"   value="#000000" oninput="updateStrokeHex()" style="flex:1">
+          <label class="toggle-small">
+            <input type="checkbox" id="prop-stroke-on" onchange="toggleStroke(this.checked)">
+            <span class="toggle-small-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Grosor del borde</div>
+        <div class="range-wrap">
+          <input type="range" id="prop-stroke-width" min="0" max="20" value="0" step="0.5" oninput="updateStrokeWidth(this.value)">
+          <span class="range-val" id="stroke-width-val">0</span>
+        </div>
+      </div>
+
+      <!-- SEPARADOR -->
+      <div class="prop-divider"></div>
+
+      <!-- SOMBRA -->
+      <div class="prop-section-title">Sombra del texto</div>
+
+      <div class="prop-row">
+        <div class="prop-label">Color de sombra</div>
+        <div class="color-row">
+          <input type="color" id="prop-shadow-color" value="#000000" oninput="updateShadowColor()">
+          <input type="text"  id="prop-shadow-hex"   value="#000000" oninput="updateShadowHex()" style="flex:1">
+          <label class="toggle-small">
+            <input type="checkbox" id="prop-shadow-on" onchange="toggleShadow(this.checked)">
+            <span class="toggle-small-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Desenfoque (blur)</div>
+        <div class="range-wrap">
+          <input type="range" id="prop-shadow-blur" min="0" max="40" value="10" oninput="updateShadow()">
+          <span class="range-val" id="shadow-blur-val">10</span>
+        </div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-label">Distancia X / Y</div>
+        <div class="range-wrap">
+          <span style="font-size:10px;color:var(--muted);min-width:14px">X</span>
+          <input type="range" id="prop-shadow-x" min="-20" max="20" value="2" oninput="updateShadow()">
+          <span class="range-val" id="shadow-x-val">2</span>
+        </div>
+        <div class="range-wrap" style="margin-top:4px">
+          <span style="font-size:10px;color:var(--muted);min-width:14px">Y</span>
+          <input type="range" id="prop-shadow-y" min="-20" max="20" value="2" oninput="updateShadow()">
+          <span class="range-val" id="shadow-y-val">2</span>
+        </div>
+      </div>
+
+      <!-- SEPARADOR -->
+      <div class="prop-divider"></div>
+
+      <button class="btn btn-danger btn-full" onclick="deleteSelected()">🗑 Eliminar texto</button>
+    </div>
+
+    <div class="prop-section" id="no-selection-msg">
+      <div class="no-selection">Haz clic en un campo de texto del canvas para editar sus propiedades</div>
+    </div>
+
+    <div class="prop-section">
+      <div class="prop-section-title">Acciones</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-ghost btn-full" onclick="addTextField()">+ Agregar texto libre</button>
+        <button class="btn btn-ghost btn-full" onclick="clearAllText()">↺ Restablecer diseño</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL DONACIÓN -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">💝</div>
+    <h2>¡Tu tarjeta está lista!</h2>
+    <p>Si este editor te fue útil, considera hacer una pequeña donación voluntaria para mantener el servicio. <br><strong>No es obligatorio.</strong></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="donateThenDownload()">💛 Donar con PayPal y descargar</button>
+      <button class="btn btn-ghost" onclick="downloadDirectly()">Descargar gratis</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/editor-tarjetas.js"></script>
+</body>
+</html>

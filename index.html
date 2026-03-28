@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TarjetasStudio · Crea tu tarjeta perfecta</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">Tarjetas<em>Studio</em></a>
+  <div class="nav-links">
+    <a href="#galeria" class="nav-link">Galería</a>
+    <a href="#como-funciona" class="nav-link">¿Cómo funciona?</a>
+    <div class="nav-sep"></div>
+    <a href="login.html" class="nav-admin">Gestión</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="como-funciona">
+  <div class="hero-eyebrow">Tarjetas personalizadas</div>
+  <h1>Crea tarjetas <em>únicas</em><br>en segundos</h1>
+  <p>Elige un diseño, personaliza los textos con el nombre, fecha y lugar, y descárgala lista para imprimir.</p>
+  <div class="hero-steps">
+    <div class="hero-step">
+      <div class="step-num">1</div>
+      <span>Elige un diseño</span>
+    </div>
+    <div class="step-arrow"></div>
+    <div class="hero-step">
+      <div class="step-num">2</div>
+      <span>Personaliza los textos</span>
+    </div>
+    <div class="step-arrow"></div>
+    <div class="hero-step">
+      <div class="step-num">3</div>
+      <span>Descarga en PDF</span>
+    </div>
+  </div>
+</section>
+
+<!-- FILTROS -->
+<div class="filters-wrap" id="galeria">
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filtrar(this,'todos')">Todos</button>
+    <button class="filter-tab" onclick="filtrar(this,'cumple')">🎂 Cumpleaños</button>
+    <button class="filter-tab" onclick="filtrar(this,'boda')">💍 Bodas</button>
+    <button class="filter-tab" onclick="filtrar(this,'quince')">✨ Quinceañera</button>
+    <button class="filter-tab" onclick="filtrar(this,'bautizo')">🕊 Bautizo</button>
+    <button class="filter-tab" onclick="filtrar(this,'graduacion')">🎓 Graduación</button>
+  </div>
+  <div class="filter-right">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Buscar diseño..." oninput="buscar(this.value)">
+    </div>
+    <select class="sort-select" onchange="ordenar(this.value)">
+      <option value="popular">Más populares</option>
+      <option value="nuevo">Más nuevos</option>
+      <option value="nombre">A - Z</option>
+    </select>
+  </div>
+</div>
+
+<!-- CONTADOR -->
+<div class="results-bar">
+  Mostrando <span id="count">0</span> diseños
+</div>
+
+<!-- GALERÍA -->
+<div class="gallery" id="gallery"></div>
+
+<!-- MODAL DETALLE -->
+<div class="modal-bg" id="modal-bg" onclick="cerrarModal(event)">
+  <div class="modal-inner">
+    <div class="modal-preview">
+      <canvas id="modal-canvas" width="280" height="373"></canvas>
+    </div>
+    <div class="modal-detail">
+      <div class="modal-cat" id="modal-cat">Categoría</div>
+      <div class="modal-title" id="modal-title">Nombre del diseño</div>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modal-downloads">0</div>
+          <div class="modal-stat-lbl">descargas</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modal-fields-count">0</div>
+          <div class="modal-stat-lbl">campos editables</div>
+        </div>
+      </div>
+      <div class="modal-desc" id="modal-desc">Descripción del diseño.</div>
+      <div class="modal-fields-title">Campos que puedes editar</div>
+      <div class="modal-fields-list" id="modal-fields-list"></div>
+      <div class="modal-actions">
+        <a id="modal-btn-editor" href="#" class="btn-personalizar">✏️ Personalizar este diseño →</a>
+        <button class="btn-cerrar-modal" onclick="document.getElementById('modal-bg').classList.remove('open')">Volver a la galería</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>TarjetasStudio © 2025 · Diseñado con ♥ para celebrar momentos especiales &nbsp;·&nbsp; <a href="login.html">Administración</a></p>
+</footer>
+
+<script src="js/index.js"></script>
+</body>
+</html>

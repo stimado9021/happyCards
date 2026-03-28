@@ -1,0 +1,43 @@
+# ============================================================
+# .htaccess raíz del proyecto
+# Redirige todas las peticiones /api/* al archivo correcto
+# ============================================================
+
+RewriteEngine On
+
+# ── Seguridad básica ────────────────────────────────────────
+# Bloquear acceso a archivos de configuración
+<FilesMatch "\.(sql|env|log|sh|md)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Evitar listar directorios
+Options -Indexes
+
+# Bloquear acceso directo a /includes y /config
+RewriteRule ^(includes|config)/.*$ - [F,L]
+
+# ── Enrutamiento de la API ──────────────────────────────────
+# /api/auth/*          → api/auth.php
+RewriteRule ^api/auth(/.*)?$        api/auth.php       [L,QSA]
+
+# /api/disenos/*       → api/disenos.php
+RewriteRule ^api/disenos(/.*)?$     api/disenos.php    [L,QSA]
+
+# /api/categorias/*    → api/categorias.php
+RewriteRule ^api/categorias(/.*)?$  api/categorias.php [L,QSA]
+
+# /api/donaciones/*    → api/donaciones.php
+RewriteRule ^api/donaciones(/.*)?$  api/donaciones.php [L,QSA]
+
+# /api/descargas       → api/descargas.php
+RewriteRule ^api/descargas/?$       api/descargas.php  [L,QSA]
+
+# /api/stats           → api/stats.php
+RewriteRule ^api/stats/?$           api/stats.php      [L,QSA]
+
+# ── Todo lo demás sirve index.html (SPA del editor) ────────
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.html [L]

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · TarjetasStudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin-panel.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Tarjetas<span>Studio</span></div>
+    <div class="badge">Panel Admin</div>
+  </div>
+
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="navTo(this,'dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navTo(this,'disenos')">
+      <span class="nav-icon">🎨</span> Diseños
+      <span class="nav-badge" id="nb-disenos">12</span>
+    </div>
+    <div class="nav-item" onclick="navTo(this,'nuevo')">
+      <span class="nav-icon">➕</span> Nuevo diseño
+    </div>
+
+    <div class="nav-section">Datos</div>
+    <div class="nav-item" onclick="navTo(this,'categorias')">
+      <span class="nav-icon">🗂</span> Categorías
+    </div>
+    <div class="nav-item" onclick="navTo(this,'donaciones')">
+      <span class="nav-icon">💛</span> Donaciones
+      <span class="nav-badge" id="nb-don">3</span>
+    </div>
+
+    <div class="nav-section">Sistema</div>
+    <div class="nav-item" onclick="navTo(this,'ajustes')">
+      <span class="nav-icon">⚙️</span> Ajustes
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin</div>
+        <div class="admin-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Buscar diseños...">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="navToNew()">+ Nuevo diseño</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="section active" id="sec-dashboard">
+
+      <div class="stats-grid">
+        <div class="stat-card s1">
+          <div class="stat-label">Diseños activos</div>
+          <div class="stat-value">12</div>
+          <div class="stat-delta">↑ 2 esta semana</div>
+          <div class="stat-icon">🎨</div>
+        </div>
+        <div class="stat-card s2">
+          <div class="stat-label">Descargas totales</div>
+          <div class="stat-value">348</div>
+          <div class="stat-delta">↑ 18% este mes</div>
+          <div class="stat-icon">⬇️</div>
+        </div>
+        <div class="stat-card s3">
+          <div class="stat-label">Donaciones</div>
+          <div class="stat-value">$47</div>
+          <div class="stat-delta">↑ $12 esta semana</div>
+          <div class="stat-icon">💛</div>
+        </div>
+        <div class="stat-card s4">
+          <div class="stat-label">Visitas hoy</div>
+          <div class="stat-value">83</div>
+          <div class="stat-delta neg">↓ 5% vs ayer</div>
+          <div class="stat-icon">👁</div>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <!-- Últimas descargas -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Últimas descargas</span>
+            <button class="btn btn-ghost btn-sm">Ver todo</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Diseño</th>
+                  <th>Categoría</th>
+                  <th>Hora</th>
+                  <th>Donó</th>
+                </tr>
+              </thead>
+              <tbody id="tb-descargas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Actividad reciente -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Actividad</span>
+          </div>
+          <div class="card-body" style="padding:14px 18px">
+            <div class="log-list" id="log-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diseños más populares -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Diseños más descargados</span>
+          <button class="btn btn-outline btn-sm" onclick="navTo(document.querySelector('.nav-item:nth-child(3)'),'disenos')">Gestionar todos</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:56px">Vista</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Descargas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tb-populares"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /dashboard -->
+
+    <!-- ═══ DISEÑOS ═══ -->
+    <div class="section" id="sec-disenos">
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div class="tabs" style="margin:0; border:none;">
+          <button class="tab-btn active" onclick="filterDisenos(this,'todos')">Todos (12)</button>
+          <button class="tab-btn" onclick="filterDisenos(this,'cumple')">🎂 Cumpleaños (6)</button>
+          <button class="tab-btn" onclick="filterDisenos(this,'boda')">💍 Bodas (3)</button>
+          <button class="tab-btn" onclick="filterDisenos(this,'quince')">✨ Quinceañera (3)</button>
+        </div>
+        <button class="btn btn-primary" onclick="navToNew()">+ Nuevo diseño</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:56px">Vista</th>
+                <th>Nombre del diseño</th>
+                <th>Categoría</th>
+                <th>Campos editables</th>
+                <th>Descargas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tb-disenos-full"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /diseños -->
+
+    <!-- ═══ NUEVO DISEÑO ═══ -->
+    <div class="section" id="sec-nuevo">
+
+      <div style="display:grid; grid-template-columns: 1fr 300px; gap:24px; align-items:start;">
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+
+          <!-- Info básica -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Información del diseño</span></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nombre del diseño *</label>
+                  <input type="text" id="f-nombre" placeholder="Ej: Celebración dorada">
+                </div>
+                <div class="form-group">
+                  <label>Categoría *</label>
+                  <select id="f-cat">
+                    <option value="">Selecciona...</option>
+                    <option value="cumple">🎂 Cumpleaños</option>
+                    <option value="boda">💍 Bodas</option>
+                    <option value="quince">✨ Quinceañera</option>
+                    <option value="bautizo">🕊 Bautizo</option>
+                    <option value="graduacion">🎓 Graduación</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Etiquetas (separadas por coma)</label>
+                  <input type="text" id="f-tags" placeholder="elegante, dorado, floral">
+                </div>
+                <div class="form-group">
+                  <label>Orden de aparición</label>
+                  <input type="number" id="f-orden" value="0" min="0">
+                </div>
+                <div class="form-group span2">
+                  <label>Descripción interna (solo admin)</label>
+                  <textarea id="f-desc" placeholder="Notas sobre este diseño..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Imagen -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Imagen del poster</span></div>
+            <div class="card-body">
+              <div class="upload-zone" id="upload-zone"
+                ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)"
+                onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon">🖼</div>
+                <div class="upload-text">
+                  <strong>Haz clic o arrastra</strong> tu imagen aquí<br>
+                  JPG, PNG o WEBP · Recomendado: 840×1120 px · Max 5 MB
+                </div>
+              </div>
+              <input type="file" id="file-input" accept="image/*" onchange="fileSelected(this)">
+              <div id="img-preview" style="display:none; margin-top:14px;">
+                <img id="img-preview-el" style="max-width:100%; border-radius:8px; border:1px solid var(--border);">
+                <div style="margin-top:8px; font-size:12px; color:var(--ink3)" id="img-meta"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos editables -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Campos de texto editables</span>
+              <button class="btn btn-outline btn-sm" onclick="addCampo()">+ Agregar campo</button>
+            </div>
+            <div class="card-body">
+              <div style="display:grid; grid-template-columns: 1.5fr 1fr 70px 70px 70px auto; gap:6px; margin-bottom:8px;">
+                <span style="font-size:10px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:1px;">Etiqueta</span>
+                <span style="font-size:10px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:1px;">Texto por defecto</span>
+                <span style="font-size:10px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:1px;">X</span>
+                <span style="font-size:10px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:1px;">Y</span>
+                <span style="font-size:10px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:1px;">Tamaño</span>
+                <span></span>
+              </div>
+              <div class="campos-list" id="campos-list"></div>
+              <div style="margin-top:10px; font-size:11px; color:var(--ink3);">
+                💡 Las coordenadas X e Y son en píxeles sobre el canvas de 420×560 px.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Panel derecho -->
+        <div style="position:sticky; top:80px; display:flex; flex-direction:column; gap:16px;">
+
+          <!-- Preview -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Vista previa</span></div>
+            <div class="card-body" style="padding:12px;">
+              <div class="preview-wrap">
+                <canvas id="preview-canvas" width="280" height="373" style="display:block;"></canvas>
+              </div>
+              <div class="preview-caption">Canvas 420×560 · Proporción 3:4</div>
+            </div>
+          </div>
+
+          <!-- Publicar -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Publicación</span></div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="toggle-wrap">
+                <label class="toggle">
+                  <input type="checkbox" id="f-activo" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:13px;">Publicar inmediatamente</span>
+              </div>
+              <div class="toggle-wrap">
+                <label class="toggle">
+                  <input type="checkbox" id="f-destacado">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:13px;">Marcar como destacado</span>
+              </div>
+              <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-primary" style="width:100%" onclick="guardarDiseno()">💾 Guardar diseño</button>
+                <button class="btn btn-outline" style="width:100%" onclick="previewDiseno()">👁 Vista previa</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div><!-- /nuevo -->
+
+    <!-- ═══ CATEGORÍAS ═══ -->
+    <div class="section" id="sec-categorias">
+      <div class="two-col" style="align-items:start;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Categorías activas</span>
+            <button class="btn btn-primary btn-sm" onclick="showModalCat()">+ Nueva</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Nombre</th><th>Diseños</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="tb-cats"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Estadísticas por categoría</span></div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:14px;" id="cat-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DONACIONES ═══ -->
+    <div class="section" id="sec-donaciones">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:24px;">
+        <div class="stat-card s3">
+          <div class="stat-label">Total recibido</div>
+          <div class="stat-value">$47.50</div>
+          <div class="stat-delta">12 donantes</div>
+          <div class="stat-icon">💛</div>
+        </div>
+        <div class="stat-card s2">
+          <div class="stat-label">Promedio donación</div>
+          <div class="stat-value">$3.96</div>
+          <div class="stat-delta">↑ este mes</div>
+          <div class="stat-icon">📈</div>
+        </div>
+        <div class="stat-card s1">
+          <div class="stat-label">Tasa donación</div>
+          <div class="stat-value">3.4%</div>
+          <div class="stat-delta">348 descargas</div>
+          <div class="stat-icon">🎯</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Historial de donaciones</span></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Usuario</th><th>Monto</th><th>Diseño</th><th>Fecha</th><th>Estado</th></tr></thead>
+              <tbody id="tb-don-full"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Donantes recientes</span></div>
+          <div class="card-body" style="padding:8px 16px;">
+            <div id="don-recientes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ AJUSTES ═══ -->
+    <div class="section" id="sec-ajustes">
+      <div class="two-col" style="align-items:start;">
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Configuración general</span></div>
+            <div class="card-body">
+              <div class="form-grid single">
+                <div class="form-group">
+                  <label>Nombre del sitio</label>
+                  <input type="text" value="TarjetasStudio">
+                </div>
+                <div class="form-group">
+                  <label>Email de contacto</label>
+                  <input type="email" value="admin@tarjetasstudio.com">
+                </div>
+                <div class="form-group">
+                  <label>URL del sitio</label>
+                  <input type="text" value="https://tarjetasstudio.com">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Integración PayPal</span></div>
+            <div class="card-body">
+              <div class="form-grid single">
+                <div class="form-group">
+                  <label>Email PayPal para donaciones</label>
+                  <input type="email" placeholder="tu@paypal.com">
+                </div>
+                <div class="form-group">
+                  <label>Client ID (PayPal SDK)</label>
+                  <input type="text" placeholder="AYSq3RDGsmBLJE...">
+                </div>
+                <div class="form-group">
+                  <label>Monto sugerido (USD)</label>
+                  <input type="number" value="2" min="1" step="0.5">
+                </div>
+                <div class="toggle-wrap" style="padding-top:4px;">
+                  <label class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                  <span style="font-size:13px;">Donación voluntaria activada</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Seguridad</span></div>
+            <div class="card-body">
+              <div class="form-grid single">
+                <div class="form-group">
+                  <label>Usuario admin</label>
+                  <input type="text" value="admin">
+                </div>
+                <div class="form-group">
+                  <label>Nueva contraseña</label>
+                  <input type="password" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                  <label>Confirmar contraseña</label>
+                  <input type="password" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary btn-sm" style="width:fit-content;">Actualizar contraseña</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Almacenamiento</span></div>
+            <div class="card-body">
+              <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                  <span>Espacio usado</span><span style="font-weight:600;">48.3 MB / 500 MB</span>
+                </div>
+                <div style="background:var(--bg); border-radius:4px; height:8px; overflow:hidden;">
+                  <div style="background:var(--accent); width:9.6%; height:100%; border-radius:4px;"></div>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--ink3);">Carpeta: <code>/uploads/tarjetas/</code></div>
+              <div style="font-size:12px; color:var(--ink3); margin-top:4px;">Imágenes: 24 archivos</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-outline">Cancelar</button>
+            <button class="btn btn-primary" onclick="toast('✅ Configuración guardada')">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL CATEGORÍA -->
+<div class="modal-overlay" id="modal-cat">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Nueva categoría</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModalCat()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group">
+          <label>Nombre de la categoría</label>
+          <input type="text" id="cat-nombre" placeholder="Ej: Graduación">
+        </div>
+        <div class="form-group">
+          <label>Emoji / Ícono</label>
+          <input type="text" id="cat-icono" placeholder="🎓" maxlength="2">
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="cat-desc" placeholder="Para qué tipo de evento es..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModalCat()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCat()">Crear categoría</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;">
+  Mensaje
+</div>
+
+<script src="js/admin-panel.js"></script>
+</body>
+</html>

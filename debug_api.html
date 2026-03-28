@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Debug API</title>
+<style>
+  body { font-family: monospace; background: #111; color: #eee; padding: 20px; }
+  pre  { background: #1a1a1a; padding: 16px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; border-left: 3px solid #c9a84c; }
+  .ok  { color: #69f0ae; } .err { color: #ff5252; } .warn { color: #ffd740; }
+  h2   { color: #c9a84c; margin: 20px 0 8px; }
+  button { background: #c9a84c; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; margin: 5px; }
+</style>
+</head>
+<body>
+<h1 style="color:#c9a84c">🔍 Debug respuesta API</h1>
+
+<button onclick="testRaw()">1. Ver respuesta RAW</button>
+<button onclick="testJson()">2. Parsear como JSON</button>
+<button onclick="testHeaders()">3. Ver headers</button>
+
+<h2>Resultado:</h2>
+<pre id="out">Haz clic en un botón...</pre>
+
+<script>
+const BASE = window.location.pathname.replace(/\/[^/]*$/, '/');
+const URL_API = BASE + 'api/disenos.php';
+
+async function testRaw() {
+  const out = document.getElementById('out');
+  out.textContent = 'Consultando: ' + URL_API + '\n\n';
+  try {
+    const resp = await fetch(URL_API);
+    const text = await resp.text();
+    out.textContent += '=== STATUS ===\n';
+    out.textContent += 'Status: ' + resp.status + '\n';
+    out.textContent += 'Status text: ' + resp.statusText + '\n\n';
+    out.textContent += '=== BODY (primeros 2000 chars) ===\n';
+    out.textContent += text.substring(0, 2000);
+    if (text.length > 2000) out.textContent += '\n... (truncado, total: ' + text.length + ' chars)';
+  } catch(e) {
+    out.textContent += 'ERROR: ' + e.message;
+  }
+}
+
+async function testJson() {
+  const out = document.getElementById('out');
+  out.textContent = 'Parseando JSON de: ' + URL_API + '\n\n';
+  try {
+    const resp = await fetch(URL_API);
+    const text = await resp.text();
+
+    out.textContent += 'Content-Type: ' + resp.headers.get('content-type') + '\n\n';
+
+    // Intentar parsear
+    try {
+      const data = JSON.parse(text);
+      out.textContent += '✅ JSON válido!\n';
+      out.textContent += 'Tipo: ' + typeof data + '\n';
+      out.textContent += 'Es array: ' + Array.isArray(data) + '\n';
+      if (Array.isArray(data)) {
+        out.textContent += 'Cantidad de elementos: ' + data.length + '\n\n';
+        if (data.length > 0) {
+          out.textContent += '=== PRIMER ELEMENTO ===\n';
+          out.textContent += JSON.stringify(data[0], null, 2);
+        } else {
+          out.textContent += '⚠️ El array está VACÍO\n';
+          out.textContent += 'Posibles causas:\n';
+          out.textContent += '- Todos los diseños tienen activo = 0\n';
+          out.textContent += '- La tabla disenos está vacía\n';
+        }
+      } else {
+        out.textContent += '\nContenido:\n' + JSON.stringify(data, null, 2);
+      }
+    } catch(parseErr) {
+      out.textContent += '❌ NO es JSON válido\n';
+      out.textContent += 'Error de parseo: ' + parseErr.message + '\n\n';
+      out.textContent += '=== TEXTO RAW ===\n';
+      out.textContent += text.substring(0, 1000);
+    }
+  } catch(e) {
+    out.textContent += 'ERROR fetch: ' + e.message;
+  }
+}
+
+async function testHeaders() {
+  const out = document.getElementById('out');
+  out.textContent = 'Headers de: ' + URL_API + '\n\n';
+  try {
+    const resp = await fetch(URL_API);
+    out.textContent += '=== RESPONSE HEADERS ===\n';
+    resp.headers.forEach((val, key) => {
+      out.textContent += key + ': ' + val + '\n';
+    });
+    out.textContent += '\n=== DIAGNÓSTICO ===\n';
+    const ct = resp.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      out.textContent += '✅ Content-Type es JSON\n';
+    } else {
+      out.textContent += '❌ Content-Type NO es JSON: "' + ct + '"\n';
+      out.textContent += '→ El problema está en que PHP no está enviando\n';
+      out.textContent += '  el header Content-Type: application/json\n';
+      out.textContent += '  o hay output antes del header (espacios, BOM, etc)\n';
+    }
+  } catch(e) {
+    out.textContent += 'ERROR: ' + e.message;
+  }
+}
+
+// Ejecutar automáticamente al cargar
+window.onload = testJson;
+</script>
+</body>
+</html>
